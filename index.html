@@ -261,8 +261,9 @@ const TREE_TYPES={
  citrinus:{label:'Crimson bottlebrush — Callistemon citrinus',note:'This shrub or small tree tolerates wetter sites than many natives. Adequate water supports flowering; a high reading alone does not prove damage.',url:'https://anbg.gov.au/gnp/gnp2/callistemon-citrinus.html'},
  integrifolia:{label:'Coast banksia — Banksia integrifolia',note:'Check drainage, especially if the soil stays wet. Use the linked Banksia guide to check growing conditions.',url:'https://www.anbg.gov.au/banksia/index.html'}
 };
-const SOILS={unknown:{label:'Not sure',note:'Check soil below the surface and ask for help identifying it.'},sand:{label:'Sandy',note:'Sandy soil generally drains quickly. Check how quickly this location dries.'},clay:{label:'Clay',note:'Clay can drain slowly. Check for pooling and persistent sogginess before adding water.'},loam:{label:'Loam — mixed soil',note:'Drainage varies. Check the soil around the roots rather than relying on its name.'},potting:{label:'Potting mix',note:'Mixes vary. Check the pot has drainage holes and that water reaches the root ball.'}};
+const SOILS={unknown:{label:'Not sure',note:'Check soil below the surface and ask for help identifying it.'},sand:{label:'Sandy',note:'Sandy soil generally drains quickly. Check how quickly this location dries.'},clay:{label:'Clay',note:'Clay can drain slowly. Check for pooling and persistent sogginess before adding water.'},loam:{label:'Loam — mixed soil',note:'Drainage varies. Check the soil around the roots rather than relying on its name.'},mossLoam:{label:'Loam with sphagnum moss',note:'Check the soil and moss together at root depth before watering.'},potting:{label:'Potting mix',note:'Mixes vary. Check the pot has drainage holes and that water reaches the root ball.'}};
 const SOIL_HELP={
+ mossLoam:'Choose this if your loam has sphagnum moss mixed through it, like the original station sample.',
  unknown:'Choose this if none of the descriptions clearly matches. You can change it later.',
  sand:'Feels gritty, with noticeable grains. When damp, it falls apart easily rather than holding a firm ball.',
  clay:'Feels sticky and smooth when wet. When damp, it holds together and can be pressed into a ribbon.',
@@ -271,7 +272,7 @@ const SOIL_HELP={
 };
 const SOIL_PHOTOS={"sand": {"title": "Sandy-soil.jpg", "author": "Yesa050907", "source": "https://commons.wikimedia.org/wiki/File:Sandy-soil.jpg", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"}, "clay": {"title": "Clay soil.jpg", "author": "Rowena R", "source": "https://commons.wikimedia.org/wiki/File:Clay_soil.jpg", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"}, "loam": {"title": "Loam soil of Hesbaye.jpg", "author": "Peter Van den Bossche", "source": "https://commons.wikimedia.org/wiki/File:Loam_soil_of_Hesbaye.jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"}, "potting": {"title": "Potting soil.jpg", "author": "Chris Radcliff; source crop/colour correction by Daniel Case", "source": "https://commons.wikimedia.org/wiki/File:Potting_soil.jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"}};
 function soilPhotoCredit(key){const p=SOIL_PHOTOS[key];return p?`Photo: <a href="${p.source}" target="_blank" rel="noopener">${p.title}</a> — ${p.author}. <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>.`:"";}
-function updateSoilHelp(i){const key=$('soil'+i).value;$('soilHelp'+i).textContent=SOIL_HELP[key]||SOIL_HELP.unknown;const img=$('soilExample'+i);img.hidden=key==='unknown';img.className='soil-thumb soil-'+key;img.dataset.photo=key;img.setAttribute('aria-label','Open full-size photo of '+SOILS[key].label);}
+function updateSoilHelp(i){const key=$('soil'+i).value;$('soilHelp'+i).textContent=SOIL_HELP[key]||SOIL_HELP.unknown;const img=$('soilExample'+i);img.hidden=!Object.hasOwn(SOIL_PHOTOS,key);img.className='soil-thumb soil-'+key;img.dataset.photo=key;img.setAttribute('aria-label','Open full-size photo of '+SOILS[key].label);}
 const freshProfile=()=>({tree:'unknown',soil:'unknown',stage:'new',cal:null,alert:40});
 let settings={version:2,profiles:[freshProfile(),freshProfile()],presets:{}};
 let capture=null;
@@ -284,7 +285,7 @@ function options(items){return Object.entries(items).map(([k,v])=>`<option value
 for(let i=0;i<2;i++){
  const card=$('trees').children[i];
  card.querySelector('h3').id='treeTitle'+i;
- $('profileSetup').insertAdjacentHTML('beforeend',`<section class="profile-form" aria-label="Tree ${i+1} profile" ${i ? "hidden" : ""}><form id="profile${i}"><label>Native tree<select id="species${i}">${options(TREE_TYPES)}</select></label><div class="soil-label"><label for="soil${i}">Soil type</label><button type="button" class="soil-help-button" id="soilHelpButton${i}" aria-label="Help me choose a soil type for Tree ${i+1}" aria-expanded="false" aria-controls="soilGuide${i}" title="Help me choose a soil type">?</button></div><select id="soil${i}" aria-describedby="soilHelp${i}">${options(SOILS)}</select><div class="soil-selected"><button type="button" id="soilExample${i}" class="soil-thumb" hidden></button><div><p id="soilHelp${i}" class="hint" aria-live="polite"></p></div></div><section id="soilGuide${i}" class="soil-guide" aria-labelledby="soilGuideTitle${i}" hidden><h4 id="soilGuideTitle${i}">Help me choose a soil type</h4><p class="hint">Compare slightly damp soil from where the probe will sit, below surface mulch. These are broad clues, not an exact soil test. If unsure, choose “Not sure”.</p><p class="hint">Tap a photo to enlarge it. Use the feel of your soil to help you choose.</p><ul class="hint soil-examples">${Object.entries(SOIL_HELP).filter(([k])=>k!=='unknown').map(([k,v])=>`<li><button type="button" class="soil-thumb soil-${k}" data-photo="${k}" aria-label="Open full-size photo of ${SOILS[k].label}"></button><div><strong>${SOILS[k].label}</strong><p>${v}</p></div></li>`).join('')}</ul><a class="hint" href="https://www.nsw.gov.au/regional-and-primary-industries/native-vegetation-land-management/resources-and-guides/determining-soil-texture" target="_blank" rel="noopener">NSW soil identification guide ↗</a></section><label>Growth stage<select id="stage${i}"><option value="new">Newly planted / still establishing</option><option value="established">Established</option></select></label><button class="button" type="submit">Save tree profile</button><p id="profileStatus${i}" role="status"></p></form><p class="hint" id="care${i}"></p><a id="careLink${i}" target="_blank" rel="noopener">Plant-care source ↗</a></section>`);
+ $('profileSetup').insertAdjacentHTML('beforeend',`<section class="profile-form" aria-label="Tree ${i+1} profile" ${i ? "hidden" : ""}><form id="profile${i}"><label>Native tree<select id="species${i}">${options(TREE_TYPES)}</select></label><div class="soil-label"><label for="soil${i}">Soil type</label><button type="button" class="soil-help-button" id="soilHelpButton${i}" aria-label="Help me choose a soil type for Tree ${i+1}" aria-expanded="false" aria-controls="soilGuide${i}" title="Help me choose a soil type">?</button></div><select id="soil${i}" aria-describedby="soilHelp${i}">${options(SOILS)}</select><div class="soil-selected"><button type="button" id="soilExample${i}" class="soil-thumb" hidden></button><div><p id="soilHelp${i}" class="hint" aria-live="polite"></p></div></div><section id="soilGuide${i}" class="soil-guide" aria-labelledby="soilGuideTitle${i}" hidden><h4 id="soilGuideTitle${i}">Help me choose a soil type</h4><p class="hint">Compare slightly damp soil from where the probe will sit, below surface mulch. These are broad clues, not an exact soil test. If unsure, choose “Not sure”.</p><p class="hint">Tap a photo to enlarge it. Use the feel of your soil to help you choose.</p><ul class="hint soil-examples">${Object.entries(SOIL_HELP).filter(([k])=>k!=='unknown').map(([k,v])=>`<li><button type="button" ${SOIL_PHOTOS[k] ? "" : "hidden"} class="soil-thumb soil-${k}" data-photo="${k}" aria-label="Open full-size photo of ${SOILS[k].label}"></button><div><strong>${SOILS[k].label}</strong><p>${v}</p></div></li>`).join('')}</ul><a class="hint" href="https://www.nsw.gov.au/regional-and-primary-industries/native-vegetation-land-management/resources-and-guides/determining-soil-texture" target="_blank" rel="noopener">NSW soil identification guide ↗</a></section><label>Growth stage<select id="stage${i}"><option value="new">Newly planted / still establishing</option><option value="established">Established</option></select></label><button class="button" type="submit">Save tree profile</button><p id="profileStatus${i}" role="status"></p></form><p class="hint" id="care${i}"></p><a id="careLink${i}" target="_blank" rel="noopener">Plant-care source ↗</a></section>`);
  card.querySelector('.labels').innerHTML='<span>Dry reference</span><span>Relative wetness</span><span>Wet reference</span>';
  const advanced=$('calgrid').children[i];
  advanced.insertAdjacentHTML('beforeend',`<p class="hint"><b>Record this probe</b></p><ol><li>Place the probe in a dry sample and select Record dry.</li><li>Wet the sample. Keep the probe at the same depth and select Record wet once the reading settles.</li><li>Select Apply captured pair.</li></ol><p hidden></p><div class="capture"><button class="button" type="button" data-capture="${i}:dry">Record dry</button><button class="button" type="button" data-capture="${i}:wet">Record wet</button><button class="button" type="button" data-cancel="${i}">Cancel capture</button><button class="button" type="button" data-apply="${i}">Apply captured pair</button></div><p id="captureStatus${i}" role="status">No samples captured.</p><label>Check-soil alert below score (1–74)<input id="alert${i}" type="number" min="1" max="74" step="1"></label><p class="hint">This is a user-set reminder, not a proven tree moisture requirement. Default: 40.</p><button class="button" type="button" data-preset="${i}">Save current calibration as soil preset</button><button class="button" type="button" data-use="${i}">Use saved soil preset</button><p id="presetInfo${i}" class="hint"></p>`);
@@ -309,7 +310,7 @@ $('exportProfiles').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.st
 $('importProfiles').onchange=async e=>{const f=e.target.files[0];try{if(!f)return;if(capture)throw Error('Finish or cancel capture first.');if(f.size>100000)throw Error('Settings file is too large.');const s=JSON.parse(await f.text());if(!validSettings(s))throw Error('This is not a valid RHHS version 2 settings file.');if(!confirm('Replace both current tree profiles with this file?'))return;s.profiles.forEach(p=>{if(p.cal)p.cal.source='preset'});settings=s;draft[0]={};draft[1]={};syncSettings();persist('Settings imported. Calibration is marked estimated until checked at this location.');render()}catch(err){$('calStatus').textContent=err.message}finally{e.target.value=''}};
 // Override the old universal advice. No numerical ideal is assigned to any species.
 showWateringPlan=function(i,state){const p=settings.profiles[i],panel=$('advice'+i),r=latest?.['soil'+(i+1)+'Raw'],c=p.cal,n=c&&finite(r)?moisture(r,c):null;let title='Check soil before watering',reason='Soil selection provides care guidance; no measured calibration is applied.',tag='Not calibrated';if(capture?.i===i){tag='Calibration in progress';reason='The probe is in a test sample. Tree watering advice is paused.'}else if(stale()){tag='Reading unavailable';reason='No fresh reading is available. Check soil by hand.'}else if(c){tag=c.source==='preset'?'Estimated preset':'Relative moisture';if(state==='range'){reason='Reading is outside the reference range. Check probe placement and calibration.'}else{reason=`Relative moisture score: ${n}/100. `+(c.source==='preset'?'This preset needs checking in this soil. ':'Wet/dry references do not establish the ideal level for this tree. ');if(n<p.alert){title='Check whether watering is needed';reason+='Below your check-soil alert.'}else if(n>=75){title='Check wetness before adding water';reason+='Near the wet reference; inspect drainage if the soil stays soggy.'}else{title='Check the roots before watering';reason+='Between your dry and wet references.'}}}
- $('tag'+i).hidden=stale();panel.dataset.state=stale()?'missing':c?state:'range';$('tag'+i).textContent=tag;panel.querySelector('summary').textContent=title;panel.querySelector('p').textContent=reason;const steps=[SOILS[p.soil].note,p.stage==='new'?'Check the original root ball as well as surrounding soil while the tree establishes.':'Use actual root-zone conditions and weather to guide watering.'];panel.querySelector('ol').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));};
+ $('tag'+i).hidden=stale();panel.dataset.state=stale()?'missing':c?state:'range';$('tag'+i).textContent=tag;panel.querySelector('summary').textContent=title;panel.querySelector('p').textContent=reason;const steps=[TREE_TYPES[p.tree].note,SOILS[p.soil].note,p.stage==='new'?'Check the original root ball as well as surrounding soil while the tree establishes.':'Use actual root-zone conditions and weather to guide watering.'];panel.querySelector('ol').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));};
 const originalRender=render;
 render=function(){originalRender();settings.profiles.forEach((p,i)=>{const t=TREE_TYPES[p.tree];$('treeTitle'+i).textContent='Tree '+(i+1);$('care'+i).textContent=t.label+'. '+t.note;$('careLink'+i).href=t.url;$('careLink'+i).hidden=p.tree==='unknown';const usable=!!p.cal&&!stale()&&capture?.i!==i&&finite(latest?.['soil'+(i+1)+'Raw']);$('marker'+i).style.display=usable?'block':'none';if(!usable){$('meter'+i).removeAttribute('aria-valuenow');$('meter'+i).setAttribute('aria-valuetext','No current calibrated reading')}$('foot'+i).textContent=SOILS[p.soil].label+' · '+(p.stage==='new'?'Establishing':'Established')+' · '+(!p.cal?'Not calibrated':p.cal.source==='preset'?'Estimated soil preset':p.cal.source==='manual'?'Manual calibration':'Measured wet/dry references');});};
 syncSettings();
@@ -346,11 +347,11 @@ $('closePhoto').onclick = () => viewer.close();
 const wizard = $('panel-calibration');
 const picker = wizard.querySelector('.tree-picker');
 let tree = 0, page = 0;
-const titles = ['Choose a tree', 'Set its tree profile', 'Choose its soil', 'Soil setup complete', 'Measure dry soil', 'Measure wet soil', 'Sensor measurement complete'];
+const titles = ['Choose a tree', 'Set its tree profile', 'Choose its soil', 'Soil setup complete', 'Gather your supplies', 'Fill the pot with dry soil', 'Place the sensor', 'Record the dry reading', 'Wet the soil', 'Let the water drain', 'Record the wet reading', 'Sensor measurement complete'];
 function displayStep(next) {
   page = next;
   $('wizProgress').textContent = page < 3 ? 'Setup · Step ' + (page + 1) + ' of 3' :
-    'Tree ' + (tree + 1) + (page === 4 || page === 5 ? ' · Sample ' + (page - 3) + ' of 2' : '');
+    'Tree ' + (tree + 1) + (page >= 4 && page <= 10 ? ' · Step ' + (page - 3) + ' of 7' : '');
   $('wizardTitle').textContent = titles[page];
   picker.hidden = page !== 0;
   for (const button of picker.children) button.setAttribute('aria-pressed', String(Number(button.dataset.tree) === tree));
@@ -364,33 +365,44 @@ function displayStep(next) {
     }
     if(page !== 2) $('soilHelpButton'+i).setAttribute('aria-expanded','false');
   }
-  const finished = page === 3 || page === 6;
+  const finished = page === 3 || page === 11;
   $('soilResult').hidden = !finished;
   if (finished) {
-    const saved = settings.profiles[tree].cal;
-    const values = saved || defaults()[tree];
-    $('resultWet').textContent = values.wet;
-    $('resultDry').textContent = values.dry;
-    $('resultSource').textContent = !saved ? 'Estimated starting readings for this sensor.' :
-      ({preset:'Estimated readings from your saved soil preset.', manual:'Readings you entered for this sensor.', measured:'Readings measured by this sensor.'})[saved.source];
+    const profile = settings.profiles[tree];
+    const matched = profile.soil !== 'unknown' && settings.presets[profile.soil];
+    const reference = profile.cal || matched;
+    const originalMix = profile.soil === 'mossLoam';
+    $('resultWet').textContent = reference ? reference.wet : originalMix ? '300' : 'Not measured';
+    $('resultDry').textContent = reference ? reference.dry : 'Not measured';
+    const source = reference ? ({manual:'Your entered readings', measured:'Your sensor readings', preset:'Estimated from a saved sample of this soil'})[profile.cal?.source || 'preset'] :
+      originalMix ? 'Wet estimate from the original station mix. The dry value needs checking' : 'No saved sample for this soil yet';
+    $('resultSource').textContent = SOILS[profile.soil].label + ' · ' + source + '.';
+
   }
-  const sample = page === 4 || page === 5;
+  const sample = page === 7 || page === 10;
   $('wizInstruction').textContent = ({
 
-    4:'Put the probe in a separate dry sample of this soil. Keep the electronics dry and hold the probe still while recording.',
-    5:'Wet the same sample thoroughly. Keep the probe at the same depth. When the reading settles, record the wet soil.',
-    6:'Return the probe to the soil beside Tree '+(tree+1)+'.'
+    4:'Gather a small pot with drainage holes, a tray, some dry soil like the soil around Tree '+(tree+1)+', and a cup of water. Leave the station switched on and the sensor connected.',
+    5:'Fill the pot with the dry soil. Use a separate sample so the tree can stay watered. Place the pot on the tray.',
+    6:'Find the soil sensor for Tree '+(tree+1)+'. Push its flat sensing end into the middle of the soil, clear of the pot sides. Leave the wires and electronics above the surface. Keep it at this depth for both readings.',
+    7:'Tap Record dry. Leave the sensor still while the station counts five fresh readings. When you see “Dry recorded”, continue.',
+    8:'Leave the sensor in place. Slowly pour water onto the soil around it until water starts to drain from the bottom. Keep water away from the electronics.',
+    9:'Empty the tray so the pot can drain. Allow about 15 minutes, then check the soil is wet throughout and excess water has drained. Keep the sensor in place.',
+    10:'Tap Record wet and keep the sensor still. When you see “Wet recorded”, select Save calibration.',
+    11:'Put the sensor back beside Tree '+(tree+1)+' at the same depth. These are its measured wet and dry readings.'
   })[page] || '';
   $('wizCapture').hidden = !sample;
   if(sample) {
-    const kind = page === 4 ? 'dry' : 'wet';
+    const kind = page === 7 ? 'dry' : 'wet';
+    statuses[tree].textContent = Number.isInteger(draft[tree][kind]) ? (kind === 'dry' ? 'Dry' : 'Wet') + ' recorded: ' + draft[tree][kind] : '';
+
     $('wizCapture').replaceChildren(document.querySelector('[data-capture="'+tree+':'+kind+'"]') || captureButtons[tree][kind], cancelButtons[tree], statuses[tree]);
   }
   $('wizMessage').textContent = finished && $('calStatus').textContent.includes('storage unavailable') ? 'Saved for this visit only.' : '';
-  $('wizBack').hidden = ![1,2,4,5].includes(page);
-  $('wizNext').hidden = page === 6;
-  $('wizNext').textContent = ['Next','Next','Save profile','I want to perform more accurate calibration using the sensors','Next','Save calibration',''][page];
-  $('wizDone').hidden = page !== 3 && page !== 6;
+  $('wizBack').hidden = !(page === 1 || page === 2 || (page >= 4 && page <= 10));
+  $('wizNext').hidden = page === 11;
+  $('wizNext').textContent = ['Next','Next','Save profile','I want to perform more accurate calibration using the sensors','I have my supplies','The pot is ready','The sensor is in place','Continue','I have watered the soil','The soil has drained','Save calibration',''][page];
+  $('wizDone').hidden = page !== 3 && page !== 11;
   wizard.querySelector('.advanced-cal').hidden = page !== 4;
   wizard.querySelector('.advanced-cal').open = false;
   wizard.dataset.step = String(page);
@@ -413,9 +425,9 @@ $('wizBack').onclick=()=>{cancelCapture();displayStep(page-1)};
 $('wizNext').onclick=()=>{
   if(page===2) $('profile'+tree).requestSubmit();
   if(page===3){draft[tree]={};statuses[tree].textContent='';}
-  if(page===4 && (capture || !Number.isInteger(draft[tree].dry))){$('wizMessage').textContent='Record the dry sample and wait for five fresh readings before continuing.';return}
-  if(page===4) statuses[tree].textContent='';
-  if(page===5){
+  if(page===7 && (capture || !Number.isInteger(draft[tree].dry))){$('wizMessage').textContent='Record the dry sample and wait for five fresh readings before continuing.';return}
+  if(page===7) statuses[tree].textContent='';
+  if(page===10){
     if(capture || !checkedCal(draft[tree])){$('wizMessage').textContent='Finish the wet recording. The dry reading must be at least 20 higher than the wet reading.';return}
     document.querySelector('[data-apply="'+tree+'"]').click();
   }
